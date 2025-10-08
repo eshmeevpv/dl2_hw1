@@ -23,6 +23,7 @@ from minitorch.operators import (
     relu_back,
     sigmoid,
     sum,
+    is_close,
 )
 
 from .strategies import assert_close, small_floats
@@ -107,45 +108,63 @@ def test_sigmoid(a: float) -> None:
     * It crosses 0 at 0.5
     * It is  strictly increasing.
     """
-    # TODO: Implement for Task 0.2.
-    raise NotImplementedError('Need to implement for Task 0.2')
+    assert ((0 < sigmoid(a) < 1))
+    assert abs((1 - sigmoid(a)) - sigmoid(-a)) < 1e-10
+    assert abs(sigmoid(0) - 0.5) < 1e-10
+    assert (sigmoid(a) < sigmoid(a + 0.01))
+    # raise NotImplementedError('Need to implement for Task 0.2')
 
 
 @pytest.mark.task0_2
 @given(small_floats, small_floats, small_floats)
 def test_transitive(a: float, b: float, c: float) -> None:
     "Test the transitive property of less-than (a < b and b < c implies a < c)"
-    # TODO: Implement for Task 0.2.
-    raise NotImplementedError('Need to implement for Task 0.2')
+    if a < b and b < c:
+        assert (a < c)
+    # raise NotImplementedError('Need to implement for Task 0.2')
 
 
 @pytest.mark.task0_2
-def test_symmetric() -> None:
+def test_symmetric(a: float) -> None:
     """
     Write a test that ensures that :func:`minitorch.operators.mul` is symmetric, i.e.
     gives the same value regardless of the order of its input.
     """
-    # TODO: Implement for Task 0.2.
-    raise NotImplementedError('Need to implement for Task 0.2')
+    assert eq(a, a) == 1.0
+
+    b = a
+    assert eq(a, b) == eq(b, a)
+    # raise NotImplementedError('Need to implement for Task 0.2')
 
 
 @pytest.mark.task0_2
-def test_distribute() -> None:
+def test_distribute(a: float, b: float, c: float) -> None:
     r"""
     Write a test that ensures that your operators distribute, i.e.
     :math:`z \times (x + y) = z \times x + z \times y`
     """
-    # TODO: Implement for Task 0.2.
-    raise NotImplementedError('Need to implement for Task 0.2')
+    left_side = mul(a, add(b, c))
+    right_side = add(mul(a, b), mul(a, c))
+
+    assert abs(left_side - right_side) < 1e-10
+    # raise NotImplementedError('Need to implement for Task 0.2')
 
 
 @pytest.mark.task0_2
-def test_other() -> None:
+def test_other(a: float, b: float) -> None:
     """
     Write a test that ensures some other property holds for your functions.
     """
-    # TODO: Implement for Task 0.2.
-    raise NotImplementedError('Need to implement for Task 0.2')
+    assert is_close(a, b) == is_close(b, a)
+
+    assert is_close(add(a, neg(a)), 0.0)
+    
+    assert is_close(neg(add(a, b)), add(neg(a), neg(b)))
+
+    relu_a = relu(a)
+    assert relu_a >= 0.0
+    assert (a > 0 and relu_a == a) or (a <= 0 and relu_a == 0.0)
+    # raise NotImplementedError('Need to implement for Task 0.2')
 
 
 # ## Task 0.3  - Higher-order functions
